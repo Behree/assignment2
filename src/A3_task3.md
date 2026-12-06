@@ -9,14 +9,14 @@ Swing components like "Timer" and "JButton" do not need to know anything about c
 _Is there any place where you can improve your design by using this pattern? Which design problems would you solve by using it? If not, why would your design not be improved by using it?_
 We can use the Observer pattern between "CarModel" and "CarView":
 - Create a "CarModelListener" interface with the method "onModelChanged()".
-- "CarModel" keeps a list of listeners and has "addListener()", "removeListener()", and "notifyListeners()".
+- "CarModel" keeps a list of listeners and has "addListener()", "removeListener()", and calls "notifyListeners()" at the end of step().
 - "CarView" implements "CarModelListener" and redraws itself whenever "onModelChanged()" is called.
 - In "CarApplication", "main" registers the view using "model.addListener(view)", and the "Timer" only needs to call "model.step()".
 
 Problems solved:
 - "CarApplication" no longer has to manually tell the view to refresh every 50 milliseconds.
 - "CarModel" stays independent of "CarView" and Swing because it only knows the "CarModelListener" interface.
-- Good thing, we can easily add new views later without changing "CarModel" or "CarApplication" (OCP).
+- We can easily add new views later without changing "CarModel" - just a new class plus one line ("model.addListener(newView)") in "CarApplication" (Open closed principle).
 
 # **Factory (Method)**
 
