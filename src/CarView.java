@@ -6,7 +6,7 @@ import java.awt.*;
  * Each button calls one controller method. It has no game logic.
  */
 
-public class CarView extends JFrame {
+public class CarView extends JFrame implements CarModelListener {
     public static final int X = 800;
     public static final int Y = 800;
 
@@ -37,6 +37,13 @@ public class CarView extends JFrame {
         this.drawPanel = drawPanel;
         initComponents(framename);
     }
+    // Repaints the view when the model changes.
+    @Override
+    public void onModelChanged() {
+        drawPanel.repaint();
+    }
+
+
 
     // Sets everything in place and fits everything
     private void initComponents(String title) {

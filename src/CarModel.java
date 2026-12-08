@@ -12,6 +12,8 @@ public class CarModel {
     private final List<Car> cars = new ArrayList<>();
     private final Map<Car, CarSpec> specs = new HashMap<>();
     private final DrivingBounds bounds;
+    // Stores observers (like CarView) that want updates when model state changes
+    private final List<CarModelListener> listeners = new ArrayList<>();
 
     public enum Turn {LEFT, RIGHT}
 
@@ -25,6 +27,24 @@ public class CarModel {
         }
         cars.add(car);
         specs.put(car, spec);
+        // Notifies after adding a new car
+        notifyListeners();
+    }
+    // Registers a listener to be notified when model changes
+    public void addListener(CarModelListener listener) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener);
+        }
+    }
+    // Removes previously registered listener
+    public void removeListener(CarModelListener listener) {
+        listeners.remove(listener);
+    }
+    // Helper method that alerts every registered listener when model state changes.
+    private void notifyListeners() {
+        for (CarModelListener listener: listeners) {
+            listener.onModelChanged();
+        }
     }
 
     public void step() {
@@ -32,6 +52,7 @@ public class CarModel {
             car.move();
             checkWall(car);
         }
+        notifyListeners();
     }
 
     public List<CarRenderState> renderStates() {
@@ -46,24 +67,32 @@ public class CarModel {
         for (Car car : cars) {
             car.gas(amount);
         }
+        // Notify after increasing speed on all cars.
+        notifyListeners();
     }
 
     public void brakeAll(double amount) {
         for (Car car : cars) {
             car.brake(amount);
         }
+        // Notify after braking all cars.
+        notifyListeners();
     }
 
     public void startAll() {
         for (Car car : cars) {
             car.startEngine();
         }
+        // Notify after starting all engines.
+        notifyListeners();
     }
 
     public void stopAll() {
         for (Car car : cars) {
             car.stopEngine();
         }
+        // Notify after stopping all engines
+        notifyListeners();
     }
 
     public void turnAll(Turn direction) {
@@ -74,6 +103,8 @@ public class CarModel {
                 car.turnRight();
             }
         }
+        // Notify when turning all cars
+        notifyListeners();
     }
 
     public void setTurbo(boolean enabled) {
@@ -82,6 +113,8 @@ public class CarModel {
                 turboCar.setTurbo(enabled);
             }
         }
+        // Notify after updating turbo state
+        notifyListeners();
     }
 
     private void turnAround(Car car) {
