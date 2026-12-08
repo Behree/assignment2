@@ -1,54 +1,56 @@
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 
-// This panel represents the animated part of the view with the car images.
-
+/**
+ * Draws the cars. It only reads render states from the model.
+ */
 public class DrawPanel extends JPanel {
-    // Just a single image, TODO: Generalize
-    BufferedImage volvoImage;
-    BufferedImage saabImage;
-    // To keep track of a single car's position
-    Point volvoPoint = new Point();
-    Point saabPoint = new Point(0, 150);
+    private final CarModel model;
+    private final Map<String, BufferedImage> images = new HashMap<>();
 
-    // TODO: Make this general for all cars
-    void moveVolvo(int x, int y) {
-        volvoPoint.x = x;
-        volvoPoint.y = y;
-    }
-
-    void moveSaab(int x, int y) {
-        saabPoint.x = x;
-        saabPoint.y = y;
-    }
-
-    // Initializes the panel and reads the images
-    public DrawPanel(int x, int y) {
+    public DrawPanel(CarModel model, int width, int height) {
+        this.model = model;
         this.setDoubleBuffered(true);
-        this.setPreferredSize(new Dimension(x, y));
+        this.setPreferredSize(new Dimension(width, height));
         this.setBackground(Color.green);
-        // Print an error message in case file is not found with a try/catch block
-        try {
-            // You can remove the "pics" part if running outside of IntelliJ and
-            // everything is in the same folder.
-            // volvoImage = ImageIO.read(new File("Volvo240.jpg"));
-            volvoImage = ImageIO.read(DrawPanel.class.getResourceAsStream("pics/Volvo240.jpg"));
-            saabImage = ImageIO.read(DrawPanel.class.getResourceAsStream("pics/Saab95.jpg"));
-        } catch (IOException ex)
-        {
-            ex.printStackTrace();
+    }
+
+    private BufferedImage imageFor(String key) {
+        BufferedImage image = images.get(key);
+        if (image == null) {
+            image = loadImage(key);
+            images.put(key, image);
+        }
+        return image;
+    }
+
+    private BufferedImage loadImage(String key) {
+        try (InputStream in = DrawPanel.class.getResourceAsStream("pics/" + key + ".jpg")) {
+            if (in == null) {
+                throw new IllegalStateException("Missing picture: pics/" + key + ".jpg");
+            }
+            BufferedImage image = ImageIO.read(in);
+            if (image == null) {
+                throw new IllegalStateException("Not a picture: pics/" + key + ".jpg");
+            }
+            return image;
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not read picture: " + key, e);
         }
     }
 
-    // This method is called each time the panel updates/refreshes/repaints itself
-    // TODO: Change to suit your needs.
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        g.drawImage(volvoImage, volvoPoint.x, volvoPoint.y, null); // see javadoc for more info on the parameters
-        g.drawImage(saabImage, saabPoint.x, saabPoint.y, null);
+        for (CarRenderState state : model.renderStates()) {
+            BufferedImage image = imageFor(state.imageKey());
+            g.drawImage(image, (int) state.x(), (int) state.y(), null);
+        }
     }
 }

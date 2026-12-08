@@ -13,8 +13,8 @@ public class CarTest {
     private static void testTurbo() {
         Saab95 slowSaab = new Saab95();
         Saab95 fastSaab = new Saab95();
-        fastSaab.setTurboOn();
-        slowSaab.setTurboOff();
+        fastSaab.setTurbo(true);
+        slowSaab.setTurbo(false);
         fastSaab.gas(0.5);
         slowSaab.gas(0.5);
         boolean result = slowSaab.getCurrentSpeed() < fastSaab.getCurrentSpeed();

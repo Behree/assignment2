@@ -1,17 +1,25 @@
+import javax.swing.Timer;
+
+/**
+  The application: creates the parts, connects them and starts the timer.
+ **/
 void main() {
-    // Instance of this class
-    CarController cc = new CarController();
+    CarModel model = new CarModel(new DrivingBounds(800, 560));
 
-    // TODO uncomment: DONE
-    cc.cars.add(new Volvo240());          // Volvo has been added s(0,0)
+    Car volvo = new Volvo240();
+    model.addCar(volvo, new CarSpec(100, 60));      // Volvo picture width, height
 
-    Saab95 saab = new Saab95();           // A new saab car has been created
-        saab.setPosition(0, 150);   // d.s(0,150)
-        cc.cars.add(saab);
+    Saab95 saab = new Saab95();
+    saab.setPosition(0, 150);
+    model.addCar(saab, new CarSpec(100, 60));       // Saab picture width, height
 
+    CarController controller = new CarController(model);
+    DrawPanel drawPanel = new DrawPanel(model, 800, 560);
+    CarView view = new CarView("CarSim 1.0", controller, drawPanel);
 
-    // Start a new view and send a reference to the controller
-    cc.frame = new CarView("CarSim 1.0", cc);
-    cc.startTimer();
-
+    Timer timer = new Timer(50, e -> {
+        model.step();
+        view.refresh();
+    });
+    timer.start();
 }
