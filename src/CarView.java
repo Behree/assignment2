@@ -142,8 +142,4 @@ public class CarView extends JFrame implements CarModelListener {
         });
     }
 
-
-    public void refresh() {
-        drawPanel.repaint();
-    }
 }
