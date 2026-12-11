@@ -44,4 +44,4 @@ Why not:
 - In our project, we only have one GUI (Swing) and a small number of car types.
 - Adding Bridge here would only create complex problems and unnecessary lines of code.
 
-UML: ![As3Task3.png](../As3Task3.png)
+UML: ![Assignment 3 Task 3 UML](A3task3UML.webp)
