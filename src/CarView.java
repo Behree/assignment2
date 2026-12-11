@@ -25,6 +25,8 @@ public class CarView extends JFrame implements CarModelListener {
     JButton brakeButton = new JButton("Brake");
     JButton leftButton = new JButton("← Turn left ←");
     JButton rightButton = new JButton("→ Turn right →");
+    JButton addCarButton = new JButton("Add car");
+    JButton removeCarButton = new JButton("Remove car");
     JButton turboOnButton = new JButton("Saab Turbo on");
     JButton turboOffButton = new JButton("Saab Turbo off");
 
@@ -77,6 +79,8 @@ public class CarView extends JFrame implements CarModelListener {
         controlPanel.add(turboOffButton, 3);
         controlPanel.add(leftButton, 4);
         controlPanel.add(rightButton, 5);
+        controlPanel.add(addCarButton, 6);
+        controlPanel.add(removeCarButton, 7);
         controlPanel.setPreferredSize(new Dimension((X / 2) + 4, 200));
         this.add(controlPanel);
         controlPanel.setBackground(Color.CYAN);
@@ -139,6 +143,14 @@ public class CarView extends JFrame implements CarModelListener {
 
         turboOnButton.addActionListener(e -> {
             controller.setTurbo(true);
+        });
+
+        addCarButton.addActionListener(e -> {
+            controller.addCar();
+        });
+
+        removeCarButton.addActionListener(e -> {
+            controller.removeCar();
         });
     }
 

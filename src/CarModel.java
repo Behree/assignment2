@@ -9,6 +9,7 @@ import java.util.List;
  */
 
 public class CarModel {
+    private static final int MAX_CARS = 10;
     private final List<Car> cars = new ArrayList<>();
     private final Map<Car, CarSpec> specs = new HashMap<>();
     private final DrivingBounds bounds;
@@ -25,9 +26,40 @@ public class CarModel {
         if (car == null || spec == null) {
             throw new IllegalArgumentException("car and spec must not be null");
         }
+
+        if (cars.size() >= MAX_CARS) {
+            return;
+        }
+
         cars.add(car);
         specs.put(car, spec);
         // Notifies after adding a new car
+        notifyListeners();
+    }
+
+    public void addCarAtStartingPosition(Car car, CarSpec spec) {
+        if (cars.size() >= MAX_CARS) {
+            return;
+        }
+
+        // Spread new cars across the starting area so their images are visible.
+        double columnWidth = spec.width() + 10;
+        int columns = Math.max(1, (int) ((bounds.width() + 10) / columnWidth));
+        int index = cars.size();
+        double x = index % columns * columnWidth;
+        double y = Math.min(index / columns * (spec.height() + 10),
+                Math.max(0, bounds.height() - spec.height()));
+        car.setPosition(x, y);
+        addCar(car, spec);
+    }
+
+    public void removeCar() {
+        if (cars.isEmpty()) {
+            return;
+        }
+
+        Car removedCar = cars.remove(cars.size() - 1);
+        specs.remove(removedCar);
         notifyListeners();
     }
     // Registers a listener to be notified when model changes

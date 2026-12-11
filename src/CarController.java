@@ -4,9 +4,20 @@
 
 public class CarController {
     private final CarModel model;
+    private final CarFactory factory;
 
-    public CarController(CarModel model) {
+    public CarController(CarModel model, CarFactory factory) {
         this.model = model;
+        this.factory = factory;
+    }
+
+    public void addCar() {
+        Car car = factory.createRandomCar();
+        model.addCarAtStartingPosition(car, factory.specFor(car));
+    }
+
+    public void removeCar() {
+        model.removeCar();
     }
 
     public void gas(int pct) {

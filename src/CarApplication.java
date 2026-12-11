@@ -19,7 +19,7 @@ public class CarApplication {
         model.addCar(saab, factory.specFor(saab));
 
         // Set up controller, panel, view.
-        CarController controller = new CarController(model);
+        CarController controller = new CarController(model, factory);
         DrawPanel drawPanel = new DrawPanel(model, 800, 560);
         CarView view = new CarView("CarSim 1.0", controller, drawPanel);
 
